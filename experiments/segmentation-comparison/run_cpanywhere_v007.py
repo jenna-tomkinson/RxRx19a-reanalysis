@@ -174,7 +174,7 @@ def main() -> None:  # noqa: C901, PLR0915
         except Exception as exc:
             fail(name, exc)
 
-    def run_auto(name: str, **extra) -> object | None:  # noqa: ANN003
+    def run_auto(name: str, **extra) -> autosegment.AutoSegmentResult | None:  # noqa: ANN003
         if not wanted(name) and not (name == "v7_blind" and wanted("v7_ladder")):
             return None
         t0 = time.time()
@@ -255,6 +255,7 @@ def main() -> None:  # noqa: C901, PLR0915
             print("wrote", out, flush=True)
         except Exception as exc:
             fail("v7_seeded_fit_write", exc)
+        seeded.report(work / "cp-anywhere-0.0.7-autosegment-seeded-fit.html")
 
     # 5. Capability ladder on the blind selection (no policy yet), so the
     # border and size stages have something to change.

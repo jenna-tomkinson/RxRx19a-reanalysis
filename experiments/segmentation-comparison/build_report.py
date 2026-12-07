@@ -673,6 +673,8 @@ def main() -> None:  # noqa: PLR0915
 
     for name in ("autoseg", "autoseg_size_off"):
         shutil.copy(work / f"{name}_report.html", out / f"{name}_report.html")
+    native_report = "cp-anywhere-0.0.7-autosegment-seeded-fit.html"
+    shutil.copy(work / native_report, out / native_report)
     shutil.copy(
         work / "pipelines" / "v7_seeded_fit.cppipe", out / "v7_seeded_fit.cppipe"
     )
@@ -727,6 +729,7 @@ def main() -> None:  # noqa: PLR0915
 <h3>Tuned versus held-out plates</h3>{split_table(scores, ["autoseg", "autoseg_size_off", "guided_shipped", "replay_jenna"])}{text["split_note"]}</section>
 <section><h2>What cp-anywhere 0.0.7 added</h2>{text7["gaps"]}</section>
 <section><h2>cp-anywhere 0.0.7 on the same {len(sites)} sites</h2>{text7["retry"]}
+<p><a href="{native_report}">Built-in cp-anywhere 0.0.7 AutoSegment report</a> for the seeded search that fit the reference masks. This is separate from the ReRx comparison.</p>
 <h3>Example images</h3>
 <p>These are the same three held-out sites as before. I looked at all three by eye.
 In each, the seeded and fit column looks like Jenna's column in both rows.

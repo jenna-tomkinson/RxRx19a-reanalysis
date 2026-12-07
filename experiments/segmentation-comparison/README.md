@@ -6,6 +6,7 @@ It does this for an earlier cp-anywhere commit and for the released 0.0.7.
 It also tests 0.0.7 on the dim wells of Plate 25.
 The spec is in `spec.yaml`.
 The [full comparison report](report/index.html) includes counts, overlap scores, and the Plate 25 results.
+The [built-in cp-anywhere 0.0.7 AutoSegment report](report/cp-anywhere-0.0.7-autosegment-seeded-fit.html) shows the seeded search that fit the reference masks.
 For visual feedback, start with the [image review preview](report/segmentation-image-review-preview.png).
 Download the [standalone image review](report/segmentation-image-review.html) and open it in a browser to see the full page offline.
 
@@ -61,7 +62,7 @@ uv run python experiments/segmentation-comparison/run_cellprofiler.py \
         --source-root <images> --work-dir <work>
 )
 
-# 4. cp-anywhere 0.0.7: replays, five searches, write_cppipe, capability ladder.
+# 4. cp-anywhere 0.0.7: replays, searches, built-in report, export, and ladder.
 <venv>/bin/python experiments/segmentation-comparison/run_cpanywhere_v007.py \
     --source-root <images> --work-dir <work>
 
