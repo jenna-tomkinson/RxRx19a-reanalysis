@@ -128,14 +128,19 @@ def main() -> None:  # noqa: C901, PLR0915
         "variants": {},
     }
     if summary_path.exists():  # keep earlier variants when rerunning a few
-        summary["variants"] = json.loads(summary_path.read_text())["variants"]
+        previous = json.loads(summary_path.read_text())
+        retained = {"variants", "typical_diameter_px", "size_range_multiples"}
+        summary.update({key: previous[key] for key in retained & previous.keys()})
 
     def wanted(name: str) -> bool:
         return args.only is None or name in args.only
 
+    def write_summary() -> None:
+        summary_path.write_text(json.dumps(summary, indent=1) + "\n")
+
     def record(name: str, payload: dict) -> None:
         summary["variants"][name] = payload
-        summary_path.write_text(json.dumps(summary, indent=1) + "\n")
+        write_summary()
 
     def fail(name: str, exc: BaseException) -> None:
         text = "".join(traceback.format_exception_only(type(exc), exc)).strip()
@@ -170,7 +175,7 @@ def main() -> None:  # noqa: C901, PLR0915
             fail(name, exc)
 
     def run_auto(name: str, **extra) -> object | None:  # noqa: ANN003
-        if not wanted(name):
+        if not wanted(name) and not (name == "v7_blind" and wanted("v7_ladder")):
             return None
         t0 = time.time()
         try:
@@ -205,17 +210,20 @@ def main() -> None:  # noqa: C901, PLR0915
 
     # 2. Blind, then blind with the policy of Jenna's file.
     blind = run_auto("v7_blind")
-    diameter_px = None
+    diameter_px = summary.get("typical_diameter_px", 24.9)
+    size_range = summary.get("size_range_multiples")
     if blind is not None and getattr(blind.size, "typical_diameter_px", None):
         sized = blind.size.typical_diameter_px
         diameter_px = float(
             next(iter(sized.values())) if hasattr(sized, "values") else sized
         )
-        summary["typical_diameter_px"] = diameter_px
-    if diameter_px is None:
-        diameter_px = 24.9
+        size_range = None
     # nuclei_size_range_px takes multiples of the typical diameter.
-    size_range = (JENNA_SIZE_PX[0] / diameter_px, JENNA_SIZE_PX[1] / diameter_px)
+    size_range = size_range or (
+        JENNA_SIZE_PX[0] / diameter_px,
+        JENNA_SIZE_PX[1] / diameter_px,
+    )
+    summary["typical_diameter_px"] = diameter_px
     summary["size_range_multiples"] = size_range
     policy = {
         "nuclei_exclude_border": True,
@@ -243,15 +251,19 @@ def main() -> None:  # noqa: C901, PLR0915
             out.parent.mkdir(parents=True, exist_ok=True)
             seeded.write_cppipe(out)
             summary["variants"]["v7_seeded_fit"]["written_cppipe"] = str(out)
-            summary_path.write_text(json.dumps(summary, indent=1) + "\n")
+            write_summary()
             print("wrote", out, flush=True)
         except Exception as exc:
             fail("v7_seeded_fit_write", exc)
 
     # 5. Capability ladder on the blind selection (no policy yet), so the
     # border and size stages have something to change.
-    if blind is not None and wanted("v7_ladder"):
+    if wanted("v7_ladder"):
         try:
+            if blind is None:
+                raise RuntimeError(
+                    "The capability ladder requires a successful blind search"
+                )
             ladder = blind.capability_ladder(
                 floats,
                 reference,
@@ -263,6 +275,7 @@ def main() -> None:  # noqa: C901, PLR0915
             print("ladder", ladder, flush=True)
         except Exception as exc:
             fail("v7_ladder", exc)
+    write_summary()
     print("done", flush=True)
 
 

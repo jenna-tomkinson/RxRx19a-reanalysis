@@ -96,7 +96,7 @@ Her cells are {cell_growth:.1f} times larger (median {ref["cells_median_area"]:.
 On the held-out plates, F1 is {auto_held["nuclei_f1"]:.2f}.
 With <code>object_size="off"</code> it finds {auto_off["nuclei_mean_count"]:.0f} nuclei ({_pct(auto_off["nuclei_signed_pct"], 0)}), and F1 drops to {auto_off["nuclei_f1"]:.2f}.</p>
 <p>The earlier autoseg cannot match the cells. Every version with propagation scores F1 below 0.15.
-The cell method is the cause: changing only that method on the original pipeline lifts cell F1 to {ablate_cells["cells_f1"]:.2f}.</p>
+On the original pipeline, switching to Watershed - Gradient and turning on the log transform together lifts cell F1 to {ablate_cells["cells_f1"]:.2f}.</p>
 <p>cp-anywhere 0.0.7 can match them, if it sees her labels. Seeded from the original file and fit to her labels, it reaches nuclei F1 {seeded_fit7["nuclei_f1"]:.2f} and cells F1 {seeded_fit7["cells_f1"]:.2f}. Real CellProfiler running the exported file gives {real_fit7["nuclei_f1"]:.2f} and {real_fit7["cells_f1"]:.2f}.
 Blind, it still scores cells F1 {blind7["cells_f1"]:.2f}.</p>
 <p>On the dim wells of Plate 25, the exported file has an error of {fit25["dim"]["mae_pct"]:.1f}% in nuclei count against Cellpose, and Jenna's file has {jenna25["dim"]["mae_pct"]:.1f}%. The original pipeline with Otsu has {otsu25["dim"]["mae_pct"]:.0f}%.
@@ -166,12 +166,12 @@ The critique sections list what is still wrong.</p>
         for m in ("ablate_declump_shape", "ablate_correction_1_5", "ablate_floor_0_038")
     )
     ablation = (
-        "<p>Each row changes one thing in the original pipeline. The last row has all of Jenna's changes.</p>"
+        "<p>Each test row applies one set of related edits to the original pipeline. The last row has all of Jenna's changes.</p>"
         f"<table>{''.join(rows)}</table>"
         "<ul>"
         f"<li>The threshold edits move nuclei toward Jenna's result. The correction factor 1.5 lifts nuclei F1 from {replay_orig['nuclei_f1']:.2f} to {corr['nuclei_f1']:.2f}. The floor 0.038 lifts it to {floor['nuclei_f1']:.2f}.</li>"
         f"<li>Shape declumping alone does not do that (F1 {shape['nuclei_f1']:.2f}). It joins some clumps, so it lowers the count.</li>"
-        f"<li>Only the cell method changes the cells. Watershed - Gradient with the log transform lifts cell F1 from {replay_orig['cells_f1']:.2f} to {ablate_cells['cells_f1']:.2f}, and doubles the median cell area. The three nuclei edits leave cell F1 near {replay_orig['cells_f1']:.2f}.</li>"
+        f"<li>Switching to Watershed - Gradient and turning on the log transform together lifts cell F1 from {replay_orig['cells_f1']:.2f} to {ablate_cells['cells_f1']:.2f}, and doubles the median cell area. This test does not separate their effects. The three nuclei edits leave cell F1 near {replay_orig['cells_f1']:.2f}.</li>"
         "</ul>"
     )
 

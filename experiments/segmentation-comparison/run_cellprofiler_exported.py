@@ -42,6 +42,7 @@ def main() -> None:
         ]
     )
     trimmed = args.work_dir / "pipelines" / f"{args.run_id}_segmentation_only.cppipe"
+    trimmed.parent.mkdir(parents=True, exist_ok=True)
     trimmed.write_text(segmentation_only(args.pipeline.read_text()))
     for shard in shards:
         result = run_cellprofiler_shard(
